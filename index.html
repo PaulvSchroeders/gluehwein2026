@@ -1,58 +1,104 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Glühweinabend</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex,noai,noimageai">
+<meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#1c0b0f">
+<title>Pauls Glühweinabend</title>
 <style>
-:root{--wine:#6d1a2b;--cream:#fbf3e6;--gold:#c9973a}
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:linear-gradient(#3b0d17,#6d1a2b);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;color:#2b1a1a}
-.card{background:var(--cream);max-width:420px;width:100%;border-radius:20px;padding:32px 26px;text-align:center;box-shadow:0 12px 40px #0006}
-.emoji{font-size:48px}h1{margin:.2em 0;color:var(--wine);font-size:28px}
-.hi{font-size:20px;margin:10px 0}.info{border-top:1px solid #0002;border-bottom:1px solid #0002;padding:14px 0;margin:18px 0;line-height:1.7}
-.amount{font-size:40px;color:var(--wine);font-weight:bold;margin:6px 0}
-a.btn{display:inline-block;background:var(--gold);color:#2b1a1a;text-decoration:none;padding:14px 26px;border-radius:30px;font-weight:bold;margin-top:8px}
-small{display:block;margin-top:14px;opacity:.7}
-</style></head><body><div class="card" id="c"></div>
+:root{--wine:#6a1b2c;--ink:#2a1d1a;--paper:#f5eee2;--line:#d9ccb8;--muted:#7a6a60}
+*{box-sizing:border-box}
+html{background:#1c0b0f;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;
+ padding:max(20px,env(safe-area-inset-top)) 14px max(32px,env(safe-area-inset-bottom));
+ font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+ background:radial-gradient(1200px 600px at 50% -10%,#4a1520 0%,#1c0b0f 70%) fixed}
+.card{width:100%;max-width:440px;background:var(--paper);border-radius:6px;padding:32px 26px 26px;
+ box-shadow:0 1px 0 #fff8 inset,0 18px 50px #0007;position:relative}
+.card::before{content:"";position:absolute;inset:8px;border:1px solid var(--line);border-radius:3px;pointer-events:none}
+.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.kicker{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+h1{font-weight:600;font-size:56px;line-height:1;margin:0 0 10px;color:var(--wine);letter-spacing:-.02em;overflow-wrap:anywhere}
+.sub1{font-size:22px;line-height:1.25;margin:0 0 22px}
+.sec{border-top:1px solid var(--line);padding:16px 0}
+.lab{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+.val{font-size:18px;margin:0}
+.val.sub{font-size:15px;color:var(--muted);margin-top:4px}
+a.maplink{display:inline-block;color:var(--wine);text-decoration:underline;text-decoration-color:#6a1b2c55;text-underline-offset:4px}
+.amount{font-size:44px;line-height:1;color:var(--wine);margin:4px 0 14px}
+.btn{display:inline-block;background:var(--wine);color:#fff;text-decoration:none;padding:13px 20px;border-radius:10px;font:600 15px system-ui,sans-serif;border:0;cursor:pointer;min-height:46px}
+.btn.alt{background:transparent;color:var(--wine);box-shadow:inset 0 0 0 1.5px var(--wine)}
+.rsvp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rsvp a{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:12px;text-decoration:none;font-weight:600;font-size:16px;text-align:center;padding:10px}
+.rsvp .yes{background:var(--wine);color:#fff}
+.rsvp .no{background:#e8dcc7;color:var(--ink)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.bank{font-variant-numeric:tabular-nums;line-height:1.7;margin:0 0 12px;overflow-wrap:anywhere}
+input{font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%;margin:4px 0 10px}
+@media(max-width:380px){h1{font-size:46px}.sub1{font-size:20px}.card{padding:28px 20px 22px}.rsvp{grid-template-columns:1fr}}
+</style></head><body><main class="card" id="c"></main>
 <script>
 const p=new URLSearchParams(location.search);
 const name=p.get('n')||'', drinks=p.get('d')==='1', amt=parseFloat(p.get('a')||'0');
 const when=p.get('t')||'', where=p.get('o')||'', pp=p.get('pp')||'paulvonschroeders';
 const c=document.getElementById('c');
 const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
-c.append(el('div','emoji','🍷'),el('h1',0,'Glühweinabend'),el('div','hi',name?`Hey ${name}, du bist eingeladen!`:'Du bist eingeladen!'));
-const info=el('div','info');
-if(when)info.append(el('div',0,'🗓 '+when));
-if(where)info.append(el('div',0,'📍 '+where));
-if(info.children.length)c.append(info);
-if(drinks&&amt>0){
-  const eur=amt.toFixed(2).replace('.',',')+' €';
-  c.append(el('div',0,'Dein Anteil für Glühwein & Zutaten:'),el('div','amount',eur));
-  const a=el('a','btn','Per PayPal bezahlen');
-  a.href=`https://www.paypal.me/${encodeURIComponent(pp)}/${amt.toFixed(2)}EUR`;a.target='_blank';a.rel='noopener';
-  c.append(a,el('small',0,'Oder gib mir den Betrag am Abend bar – wie du magst.'));
-}else if(name){
-  c.append(el('div',0,'Du trinkst nicht mit – deshalb zahlst du nichts. 🧡'),el('small',0,'Alkoholfreier Punsch steht für dich bereit.'));
+const sec=(label)=>{const s=el('div','sec');if(label)s.append(el('p','lab',label));c.append(s);return s};
+
+c.append(el('p','kicker','Einladung für'),el('h1','serif',name||'dich'),el('p','sub1 serif','zu Pauls Glühweinabend'));
+
+if(when){const s=sec('Wann');s.append(el('p','val',when))}
+if(where){const s=sec('Wo');const q=p.get('m')||where;
+  const i=where.indexOf(','), head=i>0?where.slice(0,i):where, rest=i>0?where.slice(i+1).trim():'';
+  const a=el('a','val maplink',head);a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);a.target='_blank';a.rel='noopener noreferrer';
+  s.append(a); if(rest) s.append(el('p','val sub',rest)); s.append(el('p','note','Tippen auf die Adresse öffnet Google Maps.'))}
+
+{const s=sec('Bring gern mit');s.append(el('p','val','Kekse und deine eigene Tasse.'))}
+
+if(drinks&&amt>0&&amt<1000){
+  const s=sec('Dein Anteil');
+  s.append(el('p','amount serif',amt.toFixed(2).replace('.',',')+' €'));
+  const a=el('a','btn','Mit PayPal zahlen');
+  a.href='https://www.paypal.me/'+encodeURIComponent(pp)+'/'+amt.toFixed(2)+'EUR';a.target='_blank';a.rel='noopener noreferrer';
+  s.append(a,el('p','note','Für Glühwein und Zutaten. Bar am Abend geht auch.'));
+}else if(name&&!drinks){
+  const s=sec('Kosten');
+  s.append(el('p','val','Du trinkst nicht mit, also zahlst du nichts.'),el('p','note','Für dich gibt es alkoholfreien Punsch und Saft.'));
 }
-const ENC={s:'yNibHf5n572sFo7O54YkHg==',i:'Zt9ydtM41XuPCYGS',c:'ZnVYtUm9lWltRjxvoZmAG6eN/dvOrnV8S3UVOjWuvAXOggdcf3X2jlG2QK1AqyfOIbVai6iVnFEUgWnc5toEl2FUTniKL++1/6IVpbR5sfSk6aLC'};
-// verschlüsselte Bankdaten: nur mit dem Code lesbar (aus dem Link #k=... oder per Eingabe)
+
+const ENC={s:'yE54rgZnsLsrvuin1lHMng==',i:'8p4x3T7bjz0mv8Lo',c:'Q3g9G8NAI4MilekxFXi8yGenfhKgrCTCZMCwKzJ9zmr2HgGWC+Oju5y1kGJcSR7gqFFelwWxiI3vmUqx3fdrT6O6XT96RBJXptCPoE3/Cea5f0FlaVEmXZzsWff6hhQv8MM='};
+// Bankdaten und Telefonnummer: verschlüsselt, nur mit dem Code lesbar (Code steckt im persönlichen Link)
 async function reveal(k){
   const b=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
   const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(k.trim()),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(ENC.s),iterations:250000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
-  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(ENC.i)},key,b(ENC.c)));
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(ENC.i)},key,b(ENC.c))).split('\n');
 }
-function showBank(){
-  if(!drinks) return;
-  const box=el('div','info'); box.append(el('div',0,'Lieber per Überweisung?'));
-  const inp=el('input'); inp.placeholder='Code'; inp.style.cssText='padding:10px;border-radius:10px;border:1px solid #bbb;font-size:16px;width:60%;text-align:center';
-  const btn=el('a','btn','Bankdaten anzeigen'); btn.href='#'; btn.style.marginTop='10px';
-  const msg=el('small',0,''); 
-  const go=async e=>{ if(e) e.preventDefault();
-    try{ const t=await reveal(inp.value); const L=t.split('\n'); box.textContent='';
-      box.append(el('div',0,'Per Überweisung:')); L.forEach(l=>box.append(el('div',0,l)));
-      const cp=el('a','btn','IBAN kopieren'); cp.href='#'; cp.onclick=ev=>{ev.preventDefault();navigator.clipboard.writeText(L[1].replace(/\s/g,''));cp.textContent='Kopiert ✓'}; box.append(cp);
-    }catch(err){ msg.textContent='Code stimmt nicht.' } };
-  btn.onclick=go; box.append(inp,document.createElement('br'),btn,msg); c.append(box);
-  const k=new URLSearchParams(location.hash.slice(1)).get('k'); if(k){ inp.value=k; go(); }
+let rsvpDone=false;
+function showRsvp(L){
+  if(rsvpDone||!name) return; rsvpDone=true;
+  const w=(L[3]||'').replace(/\D/g,''); if(!w) return;
+  const s=el('div','sec'); s.append(el('p','lab','Bist du dabei?'));
+  const r=el('div','rsvp');
+  const mk=(cls,label,text)=>{const a=el('a',cls,label);a.href='https://wa.me/'+w+'?text='+encodeURIComponent(text);a.target='_blank';a.rel='noopener noreferrer';return a};
+  r.append(mk('yes','Ich bin dabei',`Hey Paul, ich bin dabei beim Glühweinabend! – ${name}`),mk('no','Kann leider nicht',`Hey Paul, ich kann leider nicht zum Glühweinabend. – ${name}`));
+  s.append(r,el('p','note','Öffnet WhatsApp, du musst nur noch senden.'));
+  c.insertBefore(s,bankSec||null);
 }
-showBank();
+let bankSec=null;
+if(drinks){
+  bankSec=sec('Lieber überweisen?');
+  const inp=el('input'); inp.placeholder='Code'; inp.autocomplete='off';
+  const btn=el('button','btn alt','Bankdaten anzeigen'); const msg=el('p','note','');
+  const go=async()=>{
+    try{ const L=await reveal(inp.value); showRsvp(L); bankSec.textContent=''; bankSec.append(el('p','lab','Überweisung'));
+      const bank=el('p','bank'); L.slice(0,3).forEach((l,i)=>{if(i)bank.append(document.createElement('br'));bank.append(document.createTextNode(l))}); bankSec.append(bank);
+      const cp=el('button','btn alt','IBAN kopieren'); cp.onclick=()=>{navigator.clipboard.writeText(L[1].replace(/\s/g,''));cp.textContent='Kopiert'}; bankSec.append(cp);
+    }catch(err){ msg.textContent='Der Code stimmt nicht.' } };
+  btn.onclick=go; bankSec.append(inp,btn,msg);
+}
+const k=new URLSearchParams(location.hash.slice(1)).get('k');
+if(k){ if(bankSec){ bankSec.querySelector('input').value=k; bankSec.querySelector('button').click(); } else reveal(k).then(showRsvp).catch(()=>{}); }
 </script></body></html>

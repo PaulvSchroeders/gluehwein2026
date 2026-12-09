@@ -42,6 +42,8 @@ input{font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line)
 .tabs{display:flex;gap:6px;margin:12px 0 14px}
 .tab{flex:1;padding:11px 6px;border-radius:10px;border:1.5px solid var(--wine);background:transparent;color:var(--wine);font:600 14px system-ui,sans-serif;cursor:pointer;min-height:44px}
 .tab.on{background:var(--wine);color:#fff}
+a.tab{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.panel:empty{display:none}
 @media(max-width:380px){h1{font-size:46px}.sub1{font-size:20px}.card{padding:28px 20px 22px}.rsvp{grid-template-columns:1fr}}
 </style></head><body><main class="card" id="c"></main>
 <script>
@@ -53,18 +55,14 @@ const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;
 const sec=(label)=>{const s=el('div','sec');if(label)s.append(el('p','lab',label));c.append(s);return s};
 const eur=x=>x.toFixed(2).replace('.',',')+' €';
 
-c.append(el('p','kicker','Einladung für'),el('h1','serif',name||'dich'),el('p','sub1 serif','zu Pauls Glühweinabend'),el('p','sub2','Den Glühwein mische ich selbst, mit Orangen und Gewürzen.'));
+c.append(el('p','kicker','Einladung für'),el('h1','serif',name||'dich'),el('p','sub1 serif','zu Pauls Glühweinabend'),el('p','sub2','Selbstgekochter Glühwein mit frischen Gewürzen und Orangen.'));
 
 if(when){const s=sec('Wann');s.append(el('p','val',when))}
 if(where){const s=sec('Wo');const q=p.get('m')||where;
   const i=where.indexOf(','), head=i>0?where.slice(0,i):where, rest=i>0?where.slice(i+1).trim():'';
   const a=el('a','val maplink',head);a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);a.target='_blank';a.rel='noopener noreferrer';
   s.append(a); if(rest) s.append(el('p','val sub',rest)); s.append(el('p','note','Tipp auf die Adresse, dann öffnet sich Google Maps.'))}
-{const s=sec('Bring gern mit');s.append(el('p','val','Kekse sind willkommen, und bring bitte deine eigene Tasse mit.'))}
-if(name&&!drinks){
-  const s=sec('Kosten');
-  s.append(el('p','val','Du trinkst keinen Glühwein, also musst du nichts zahlen.'),el('p','note','Für dich gibt es alkoholfreien Punsch und Saft.'));
-}
+{const s=sec('Bringt gerne mit');s.append(el('p','val','Eine eigene Tasse und weihnachtliche Snacks.'))}
 
 const ENC={s:'yE54rgZnsLsrvuin1lHMng==',i:'8p4x3T7bjz0mv8Lo',c:'Q3g9G8NAI4MilekxFXi8yGenfhKgrCTCZMCwKzJ9zmr2HgGWC+Oju5y1kGJcSR7gqFFelwWxiI3vmUqx3fdrT6O6XT96RBJXptCPoE3/Cea5f0FlaVEmXZzsWff6hhQv8MM='};
 // Bankdaten und Telefonnummer: verschlüsselt, nur mit dem Code lesbar (Code steckt im persönlichen Link)
@@ -74,7 +72,7 @@ async function reveal(k){
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(ENC.s),iterations:250000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
   return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(ENC.i)},key,b(ENC.c))).split('\n');
 }
-let DATA=null, active='paypal', panel=null;
+let DATA=null, active=null, panel=null;
 
 // Zusage + Bezahlen in einem Block
 const dabei=name?sec('Bist du dabei?'):null;
@@ -88,9 +86,8 @@ function renderRsvp(){
 }
 function renderPanel(){
   if(!panel) return; panel.textContent='';
-  if(active==='paypal'){
-    const a=el('a','btn','Mit PayPal zahlen'); a.href='https://www.paypal.me/'+encodeURIComponent(pp)+'/'+amt.toFixed(2)+'EUR'; a.target='_blank'; a.rel='noopener noreferrer'; panel.append(a);
-  }else if(active==='bar'){
+  if(!active){return}
+  if(active==='bar'){
     panel.append(el('p','val','Du kannst auch einfach am Abend bar zahlen.'));
   }else if(DATA){
     const bank=el('p','bank'); DATA.slice(0,3).forEach((l,i)=>{if(i)bank.append(document.createElement('br'));bank.append(document.createTextNode(l))}); panel.append(bank);
@@ -107,6 +104,7 @@ if(dabei&&drinks&&amt>0&&amt<1000){
   pay.append(el('p','lab','Dein Anteil'),el('p','amount serif',eur(amt)),el('p','note','Das deckt Wein, Gewürze, Orangen und Säfte.'));
   const tabs=el('div','tabs');
   [['paypal','PayPal'],['bank','Überweisung'],['bar','Bar']].forEach(([id,label])=>{
+    if(id==='paypal'){const a=el('a','tab',label);a.href='https://www.paypal.me/'+encodeURIComponent(pp)+'/'+amt.toFixed(2)+'EUR';a.target='_blank';a.rel='noopener noreferrer';tabs.append(a);return}
     const b=el('button','tab'+(id===active?' on':''),label);
     b.onclick=()=>{active=id;tabs.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));renderPanel()};
     tabs.append(b)});

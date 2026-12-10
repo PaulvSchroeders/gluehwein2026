@@ -49,7 +49,7 @@ a.tab{display:flex;align-items:center;justify-content:center;text-decoration:non
 <script>
 const p=new URLSearchParams(location.search);
 const name=p.get('n')||'', drinks=p.get('d')==='1', amt=parseFloat(p.get('a')||'0');
-const when=p.get('t')||'', where=p.get('o')||'', pp=p.get('pp')||'paulvonschroeders';
+const when=p.get('t')||'Fr, 11.12.2026, 18:30 Uhr', where=p.get('o')||'Selchower Straße 12, Erdgeschoss, links neben der Eingangstür (große Glasfront)', pp=p.get('pp')||'paulvonschroeders';
 const c=document.getElementById('c');
 const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const sec=(label)=>{const s=el('div','sec');if(label)s.append(el('p','lab',label));c.append(s);return s};
@@ -58,7 +58,7 @@ const eur=x=>x.toFixed(2).replace('.',',')+' €';
 c.append(el('p','kicker','Einladung für'),el('h1','serif',name||'dich'),el('p','sub1 serif','zu Pauls Glühweinabend'),el('p','sub2','Selbstgekochter Glühwein mit frischen Gewürzen und Orangen.'));
 
 if(when){const s=sec('Wann');s.append(el('p','val',when))}
-if(where){const s=sec('Wo');const q=p.get('m')||where;
+if(where){const s=sec('Wo');const q=p.get('m')||(p.get('o')?where:'Selchower Straße 12, Berlin');
   const i=where.indexOf(','), head=i>0?where.slice(0,i):where, rest=i>0?where.slice(i+1).trim():'';
   const a=el('a','val maplink',head);a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);a.target='_blank';a.rel='noopener noreferrer';
   s.append(a); if(rest) s.append(el('p','val sub',rest)); s.append(el('p','note','Tipp auf die Adresse, dann öffnet sich Google Maps.'))}
@@ -91,7 +91,7 @@ function renderPanel(){
     panel.append(el('p','val','Du kannst deinen Anteil auch einfach am Abend bar mitbringen.'));
   }else if(DATA){
     const bank=el('p','bank'); DATA.slice(0,3).forEach((l,i)=>{if(i)bank.append(document.createElement('br'));bank.append(document.createTextNode(l))}); panel.append(bank);
-    const cp=el('button','btn alt','IBAN kopieren'); cp.onclick=()=>{navigator.clipboard.writeText(DATA[1].replace(/\s/g,''));cp.textContent='Kopiert'}; panel.append(cp);
+    const cp=el('button','btn alt','IBAN kopieren'); cp.onclick=()=>{const t=DATA[1].replace(/\s/g,'');const done=()=>{cp.textContent='Kopiert';setTimeout(()=>{cp.textContent='IBAN kopieren'},1800)};const fb=()=>{const x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.append(x);x.select();try{document.execCommand('copy')}catch(e){}x.remove();done()};try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}}; panel.append(cp);
   }else{
     const inp=el('input'); inp.placeholder='Code'; inp.autocomplete='off';
     const btn=el('button','btn alt','Bankdaten anzeigen'); const msg=el('p','note','');

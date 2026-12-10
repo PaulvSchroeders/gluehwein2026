@@ -50,7 +50,7 @@ a.tab{display:flex;align-items:center;justify-content:center;text-decoration:non
 <script>
 const p=new URLSearchParams(location.search);
 const name=p.get('n')||'', drinks=p.get('d')==='1', amt=parseFloat(p.get('a')||'0');
-const when=p.get('t')||'Fr, 11.12.2026, 18:30 Uhr', where=p.get('o')||'Selchower Straße 12, Erdgeschoss, links neben der Eingangstür (große Glasfront)', pp=p.get('pp')||'paulvonschroeders';
+const when=p.get('t')||'Fr, 11.12.2026, 18:30 Uhr', where=p.get('o')||'Selchower Straße 12, U Boddinstraße', pp=p.get('pp')||'paulvonschroeders';
 const c=document.getElementById('c');
 const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const sec=(label)=>{const s=el('div','sec');if(label)s.append(el('p','lab',label));c.append(s);return s};
